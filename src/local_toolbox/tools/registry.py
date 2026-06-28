@@ -2,13 +2,8 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Iterable
-from pathlib import Path
 
 from local_toolbox.core.models import ToolSpec
-
-
-def _project_root() -> Path:
-    return Path(__file__).resolve().parents[3]
 
 
 TOOLS: dict[str, ToolSpec] = {
@@ -19,9 +14,12 @@ TOOLS: dict[str, ToolSpec] = {
     ),
     "run-example-script": ToolSpec(
         name="run-example-script",
-        description="Run the trusted example Python script bundled with the project.",
-        command=(sys.executable, "examples/example_task.py"),
-        working_directory=_project_root(),
+        description="Run the trusted example Python module bundled with the toolbox.",
+        command=(
+            sys.executable,
+            "-m",
+            "local_toolbox.bundled_tools.example_task",
+        ),
     ),
 }
 
@@ -31,7 +29,9 @@ def get_tool(name: str) -> ToolSpec:
         return TOOLS[name]
     except KeyError as exc:
         available = ", ".join(sorted(TOOLS))
-        raise KeyError(f"Unknown tool '{name}'. Available tools: {available}") from exc
+        raise KeyError(
+            f"Unknown tool '{name}'. Available tools: {available}"
+        ) from exc
 
 
 def iter_tools() -> Iterable[ToolSpec]:

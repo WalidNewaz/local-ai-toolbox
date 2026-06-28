@@ -49,3 +49,37 @@ poetry run toolbox scaffold examples/python-service.template --destination ./gen
 ## Add an external script
 
 Register commands in `src/local_toolbox/tools/registry.py` as argument lists, not shell strings. This prevents shell interpolation and makes tools easier to expose to agents later.
+
+## Install the CLI for use from any directory
+
+Keep using Poetry for project development:
+
+```commandline
+poetry install
+poetry run pytest
+```
+
+Use `pipx` to install the application as a user-level CLI. `pipx` supports local project paths and editable installations.
+
+From the toolbox repository:
+
+```commandline
+pipx install --editable .
+```
+
+Then change to an unrelated directory:
+
+```commandline
+cd /tmp
+
+toolbox --help
+ai-tools --help
+toolbox list
+```
+
+Because this is an editable installation, Python source changes are reflected immediately. Changes to package metadata or console entry points may require reinstalling:
+
+```commandline
+pipx uninstall local-ai-toolbox
+pipx install --editable /absolute/path/to/local-ai-toolbox
+```

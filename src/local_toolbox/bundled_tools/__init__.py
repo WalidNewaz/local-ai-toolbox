@@ -1,0 +1,1 @@
+"""Small example tools shipped with the CLI package."""

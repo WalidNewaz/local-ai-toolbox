@@ -1,11 +1,80 @@
+# ==========================================
+# Application Secrets & Environment Variables
+# ==========================================
+# CRITICAL: Never commit your .env files containing Stripe, OpenAI, or Supabase keys!
+.env
+.env.local
+.env.*.local
+*.env
+.env.local-db
+.env.*.local
+.env.prod
+
+# ==========================================
+# Python & Byte-compiled / Optimized / DLL files
+# ==========================================
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+
+# ==========================================
+# Poetry & Virtual Environments
+# ==========================================
+# Ignore virtual environments created by Poetry or standard venv
+.venv/
+venv/
+env/
+ENV/
+
+# Note: poetry.lock MUST NOT be ignored. It should be committed to version control.
+
+# ==========================================
+# IDEs & Editors
+# ==========================================
+# PyCharm / IntelliJ
+.idea/
+*.iml
+*.iws
+out/
+.idea
+
+# VS Code (just in case)
+.vscode/
+
+# ==========================================
+# Testing & Coverage
+# ==========================================
 .pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+.tox/
+nosetests.xml
+coverage.xml
+
+# ==========================================
+# Type Checking & Linting
+# ==========================================
 .mypy_cache/
 .ruff_cache/
-.venv/
-dist/
-build/
-*.egg-info/
-.env
+.pyre/
+
+# ==========================================
+# OS Specific
+# ==========================================
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ==========================================
+# Logs & Databases
+# ==========================================
+*.log
+*.sqlite3

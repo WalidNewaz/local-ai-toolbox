@@ -13,8 +13,7 @@ from local_toolbox.tools.registry import get_tool, iter_tools
 from local_toolbox.tools.scaffold import TemplateError, create_scaffold
 
 app = typer.Typer(
-    name="toolbox",
-    help="Run trusted local automation and AI tools.",
+    help="Path to a path manifest or tree-style project template.",
     no_args_is_help=True,
 )
 console = Console()
@@ -96,7 +95,7 @@ def scaffold(
         typer.Option("--overwrite", help="Allow existing files to be touched."),
     ] = False,
 ) -> None:
-    """Create an empty directory/file structure from a path manifest."""
+    """Create an empty structure from a path manifest or tree representation."""
 
     try:
         result = create_scaffold(
