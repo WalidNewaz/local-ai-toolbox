@@ -3,9 +3,11 @@ from pathlib import Path
 import pytest
 
 from local_toolbox.tools.scaffold import (
+    TemplateEntry,
     TemplateError,
     create_scaffold,
     parse_template,
+    render_scaffold_tree,
 )
 
 
@@ -213,3 +215,218 @@ tmp_path: Path,
     assert result.skipped_files == (
         readme.resolve(),
     )
+
+
+def test_create_scaffold_from_indented_tree(
+    tmp_path: Path,
+) -> None:
+    template = tmp_path / "project-layout.template"
+
+    template.write_text(
+        (
+            "src/\n"
+            "  features/\n"
+            "    work-transition/\n"
+            "      types/\n"
+            "        domain.ts\n"
+            "        relationships.ts\n"
+            "        index.ts\n"
+            "\n"
+            "      data/\n"
+            "        persona.ts\n"
+            "        entities.ts\n"
+            "        edges.ts\n"
+            "        index.ts\n"
+            "\n"
+            "      components/\n"
+            "        layout/\n"
+            "        graph/\n"
+            "        inspector/\n"
+            "\n"
+            "      WorkTransitionPrototype.tsx\n"
+        ),
+        encoding="utf-8",
+    )
+
+    destination = tmp_path / "project"
+
+    create_scaffold(
+        template,
+        destination,
+    )
+
+    feature_root = (
+        destination
+        / "src"
+        / "features"
+        / "work-transition"
+    )
+
+    assert (
+        feature_root
+        / "types"
+        / "domain.ts"
+    ).is_file()
+
+    assert (
+        feature_root
+        / "data"
+        / "entities.ts"
+    ).is_file()
+
+    assert (
+        feature_root
+        / "components"
+        / "layout"
+    ).is_dir()
+
+    assert (
+        feature_root
+        / "WorkTransitionPrototype.tsx"
+    ).is_file()
+
+
+def test_indented_tree_infers_directories_from_children(
+    tmp_path: Path,
+) -> None:
+    template = tmp_path / "layout.template"
+
+    template.write_text(
+        (
+            "src\n"
+            "  application\n"
+            "    main.py\n"
+        ),
+        encoding="utf-8",
+    )
+
+    destination = tmp_path / "output"
+
+    create_scaffold(
+        template,
+        destination,
+    )
+
+    assert (
+        destination / "src"
+    ).is_dir()
+
+    assert (
+        destination
+        / "src"
+        / "application"
+    ).is_dir()
+
+    assert (
+        destination
+        / "src"
+        / "application"
+        / "main.py"
+    ).is_file()
+
+
+def test_rejects_inconsistent_space_indentation(
+    tmp_path: Path,
+) -> None:
+    template = tmp_path / "layout.template"
+
+    template.write_text(
+        (
+            "src/\n"
+            "  features/\n"
+            "   invalid.ts\n"
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(
+        TemplateError,
+        match="inconsistent indentation",
+    ):
+        parse_template(template)
+
+
+def test_relative_template_and_destination_use_cwd(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = tmp_path / "my-project"
+
+    instructions = (
+        project / "agent_instructions"
+    )
+
+    instructions.mkdir(parents=True)
+
+    template = (
+        instructions
+        / "project-layout.template"
+    )
+
+    template.write_text(
+        (
+            "src/\n"
+            "  features/\n"
+            "    example.ts\n"
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.chdir(project)
+
+    create_scaffold(
+        Path(
+            "agent_instructions/"
+            "project-layout.template"
+        ),
+        Path("."),
+    )
+
+    assert (
+        project
+        / "src"
+        / "features"
+        / "example.ts"
+    ).is_file()
+
+
+def test_render_scaffold_tree() -> None:
+    entries = (
+        TemplateEntry(
+            relative_path=Path("src"),
+            is_directory=True,
+        ),
+        TemplateEntry(
+            relative_path=Path(
+                "src/features/example"
+            ),
+            is_directory=True,
+        ),
+        TemplateEntry(
+            relative_path=Path(
+                "src/features/example/main.py"
+            ),
+            is_directory=False,
+        ),
+        TemplateEntry(
+            relative_path=Path(
+                "src/features/example/components"
+            ),
+            is_directory=True,
+        ),
+    )
+
+    output = render_scaffold_tree(
+        entries,
+        root_label=".",
+    )
+
+    assert output == (
+        ".\n"
+        "└── src/\n"
+        "    └── features/\n"
+        "        └── example/\n"
+        "            ├── components/\n"
+        "            └── main.py"
+    )
+

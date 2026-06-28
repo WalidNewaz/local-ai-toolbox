@@ -10,13 +10,32 @@ from rich.table import Table
 
 from local_toolbox.core.runner import ToolExecutionError, run_command
 from local_toolbox.tools.registry import get_tool, iter_tools
-from local_toolbox.tools.scaffold import TemplateError, create_scaffold
+from local_toolbox.tools.scaffold import (
+    ScaffoldResult,
+    TemplateError,
+    create_scaffold,
+    render_scaffold_tree,
+)
 
 app = typer.Typer(
     help="Path to a path manifest or tree-style project template.",
     no_args_is_help=True,
 )
 console = Console()
+
+
+def _destination_tree_label(
+    destination: Path,
+) -> str:
+    raw_value = str(destination)
+
+    if raw_value in {".", "./"}:
+        return "."
+
+    expanded = destination.expanduser()
+    label = expanded.as_posix().rstrip("/")
+
+    return label or "."
 
 
 def _execute_registered_tool(name: str, arguments: list[str]) -> int:
@@ -107,6 +126,22 @@ def scaffold(
     except TemplateError as exc:
         console.print(f"[red]Template error:[/red] {exc}")
         raise typer.Exit(2) from exc
+
+    if dry_run:
+        typer.echo(
+            "Dry run: no files or directories were created."
+        )
+        typer.echo()
+
+        tree_output = render_scaffold_tree(
+            result.entries,
+            root_label=_destination_tree_label(
+                destination
+            ),
+        )
+
+        typer.echo(tree_output)
+        return
 
     mode = "Planned" if dry_run else "Created"
     console.print(f"[bold green]{mode} scaffold under {destination.expanduser()}[/bold green]")
