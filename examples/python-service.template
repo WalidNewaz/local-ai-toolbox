@@ -1,0 +1,9 @@
+# A trailing slash means directory. Other entries are empty files.
+src/
+src/example_service/
+src/example_service/__init__.py
+src/example_service/main.py
+tests/
+tests/test_main.py
+README.md
+.env.example
